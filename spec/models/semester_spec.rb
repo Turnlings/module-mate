@@ -79,4 +79,31 @@ RSpec.describe Semester do
       end
     end
   end
+
+  describe '#average_time_per_day' do
+    let(:user) { create(:user) }
+    let(:semester) { create(:semester) }
+
+    context 'when there are no modules' do
+      it 'returns nil' do
+        expect(semester.average_time_per_day).to eq(nil)
+      end
+    end
+
+    context 'when there are modules with study times' do
+      before do
+        module1 = create(:uni_module, semesters: [semester], credits: 10)
+        module2 = create(:uni_module, semesters: [semester], credits: 20)
+
+        create(:timelog, uni_module: module1, user: user, minutes: 10, date: 30.days.ago)
+        create(:timelog, uni_module: module1, user: user, minutes: 20, date: 8.days.ago)
+        create(:timelog, uni_module: module2, user: user, minutes: 20, date: 1.day.ago)
+      end
+
+      it 'calculates the average time spent per day on the semester' do
+        expected_time = (10 + 20 + 20) / 30.0
+        expect(semester.average_time_per_day).to be_within(0.0001).of(expected_time)
+      end
+    end
+  end
 end
