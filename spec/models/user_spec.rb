@@ -107,4 +107,29 @@ RSpec.describe User do
       expect(user.predicted_score).to eq(0)
     end
   end
+
+  describe '#average_time_per_day' do
+    let(:user) { create(:user) }
+
+    it 'returns nil if there are no timelogs' do
+      expect(user.average_time_per_day).to be_nil
+    end
+
+    it 'returns the logged time if there is only one timelog' do
+      create(:timelog, user: user, minutes: 60, date: Date.current)
+      expect(user.average_time_per_day).to eq(60)
+    end
+
+    it 'calculates the average time per day correctly' do
+      create(:timelog, user: user, minutes: 60, date: Date.current - 14.days)
+      create(:timelog, user: user, minutes: 120, date: Date.current - 1.day)
+      create(:timelog, user: user, minutes: 90, date: Date.current)
+
+      total_minutes = 60 + 120 + 90
+      days_since_first_log = 15 # From 14 days ago to today
+      expected_average = total_minutes.to_f / days_since_first_log
+
+      expect(user.average_time_per_day).to eq(expected_average)
+    end
+  end
 end

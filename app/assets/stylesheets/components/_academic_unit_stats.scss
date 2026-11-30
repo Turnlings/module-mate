@@ -1,0 +1,24 @@
+.academic-unit-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+
+    @media (max-width: $breakpoint-sm) {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    h3 {
+        color: $text-muted;
+        font-size: $secondary-size;
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    .stat {
+        color: $brand-light;
+        font-size: 1.2rem;
+    }
+}
