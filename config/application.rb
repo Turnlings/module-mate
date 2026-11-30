@@ -31,9 +31,6 @@ module GradeTracker
     config.active_record.encryption.deterministic_key = ENV.fetch('ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY', nil)
     config.active_record.encryption.key_derivation_salt = ENV.fetch('ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT', nil)
 
-    # Temporarily support unencrypted data while migrating over
-    config.active_record.encryption.support_unencrypted_data = true
-
     config.active_support.to_time_preserves_timezone = :zone
   end
 end
