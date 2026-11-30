@@ -8,6 +8,15 @@
         - if progress == 100
           = class_badge(achieved_score)
       .actual= number_to_percentage(achieved_score, precision: 0)
-    .space-between
-      .font-secondary= "#{number_to_percentage(year.weighting, precision: 0)} Weighting"
-      .font-secondary= "#{number_to_percentage(progress, precision: 0)} Completed"
+    
+    .academic-unit-stats
+      .item
+        %h3 Weighting
+        .stat= year.weighting.present? ? "#{number_with_precision(year.weighting, precision: 0)}%" : "N/A"
+      .item 
+        %h3 Completed
+        .stat= "#{number_to_percentage(progress, precision: 0)}"
+      .item
+        %h3 Daily Average
+        - avg_time_per_day = year.average_time_per_day()
+        .stat= avg_time_per_day.nil? ? "0m" : "#{avg_time_per_day.round()}m"
