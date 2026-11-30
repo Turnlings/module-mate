@@ -86,7 +86,7 @@ RSpec.describe Semester do
 
     context 'when there are no modules' do
       it 'returns nil' do
-        expect(semester.average_time_per_day).to eq(nil)
+        expect(semester.average_time_per_day).to be_nil
       end
     end
 

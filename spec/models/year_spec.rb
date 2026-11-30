@@ -62,4 +62,38 @@ RSpec.describe Year do
       end
     end
   end
+
+  describe '#average_time_per_day' do
+    let(:user) { create(:user) }
+    let(:year) { create(:year, user: user) }
+
+    context 'when there are no timelogs' do
+      it 'returns nil' do
+        expect(year.average_time_per_day).to be_nil
+      end
+    end
+
+    context 'when there are timelogs' do
+      before do
+        semester1 = create(:semester, year: year, user: user)
+        semester2 = create(:semester, year: year, user: user)
+
+        module1 = create(:uni_module, semesters: [semester1], user: user)
+        module2 = create(:uni_module, semesters: [semester2], user: user)
+        module3 = create(:uni_module, semesters: [semester2], user: user)
+
+        create(:timelog, user: user, uni_module: module1, minutes: 60, date: 2.days.ago)
+        create(:timelog, user: user, uni_module: module2, minutes: 120, date: 1.day.ago)
+        create(:timelog, user: user, uni_module: module3, minutes: 90, date: 1.day.ago)
+      end
+
+      it 'calculates the average time per day correctly' do
+        total_minutes = 60 + 120 + 90
+        days_since_first_log = 2
+
+        expected_average = total_minutes.to_f / days_since_first_log
+        expect(year.average_time_per_day).to be_within(0.0001).of(expected_average)
+      end
+    end
+  end
 end
