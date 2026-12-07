@@ -25,6 +25,16 @@ class User < ApplicationRecord
   validates :terms_of_service, acceptance: { accept: '1' }
   before_create :set_terms_agreed_at, if: -> { terms_of_service == '1' }
 
+  DAYS_OF_THE_WEEK = {
+    monday: 1,
+    tuesday: 2,
+    wednesday: 4,
+    thursday: 8,
+    friday: 16,
+    saturday: 32,
+    sunday: 64
+  }.freeze
+
   def self.from_omniauth(auth)
     user = where(provider: auth.provider, uid: auth.uid).first_or_initialize
 
@@ -134,6 +144,17 @@ class User < ApplicationRecord
     return total_minutes if days_since_first_log.zero?
 
     total_minutes.to_f / days_since_first_log
+  end
+
+  def active_on?(date = Date.current)
+    bitmask = DAYS_OF_THE_WEEK[date.wday]
+    active_days.anybits?(bitmask)
+  end
+
+  def active_on=(days)
+    self.active_days = days.sum do |day|
+      DAYS_OF_WEEK.fetch(day.to_sym)
+    end
   end
 
   private
