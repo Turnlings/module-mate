@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class UsersController < ApplicationController
-  before_action :set_user, only: %i[show edit_target update_target]
+  before_action :set_user, only: %i[show edit_target update_target edit_active_days update_active_days]
   authorize_resource
 
   # GET /users/1 or /users/1.json
@@ -44,6 +44,19 @@ class UsersController < ApplicationController
     end
   end
 
+  def edit_active_days; end
+
+  def update_active_days
+    days = params[:active_days] || []
+    bitmask = days.map(&:to_i).sum
+
+    if @user.update(active_days: bitmask)
+      redirect_to user_path(@user), notice: 'Active days were successfully updated.'
+    else
+      render :edit_active_days, status: :unprocessable_content
+    end
+  end
+
   private
 
   # Use callbacks to share common setup or constraints between actions.
@@ -81,5 +94,9 @@ class UsersController < ApplicationController
 
   def target_params
     params.expect(user: [:target])
+  end
+
+  def active_days_params
+    params.permit(active_days: [])
   end
 end

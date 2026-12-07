@@ -12,6 +12,8 @@ Rails.application.routes.draw do
     member do
       get :edit_target
       patch :update_target
+      get :edit_active_days
+      patch :update_active_days
     end
   end
   resources :years, except: [:index]

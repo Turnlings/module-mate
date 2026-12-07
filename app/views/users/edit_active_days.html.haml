@@ -1,0 +1,16 @@
+= turbo_frame_tag "active_days" do
+  .gt-empty-card
+    .heading 
+      %h3 Editing Active Days
+      = link_to user_path(@user), class: 'icon-button light' do
+        %i.fa-solid.fa-arrow-left
+        %span Back
+    .body.gt-form
+      = form_for @user, url: update_active_days_user_path(@user), method: :patch do |f|
+        - User::DAYS_OF_THE_WEEK.each do |day, value|
+          .field
+            = check_box_tag "active_days[]", value, (@user.active_days & value).positive?, id: "active_days_#{day}"
+            = label_tag "active_days_#{day}", day.to_s.capitalize
+
+        .actions
+          = f.submit 'Save'

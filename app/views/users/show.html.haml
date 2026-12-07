@@ -14,6 +14,24 @@
       %i.fa-solid.fa-right-from-bracket
       %span Logout
 
+= turbo_frame_tag "active_days" do
+  .gt-empty-card
+    .heading 
+      %h3 Active Days
+      = link_to edit_active_days_user_path(@user), class: "title icon-button" do
+        %i.fa-solid.fa-pen-to-square
+        %span Edit
+    .body
+      .active-days-container
+        - User::DAYS_OF_THE_WEEK.each do |day, value|
+          - if (@user.active_days & value) != 0
+            .active-day.active
+              = day.to_s.capitalize
+              ACTIVE
+          - else
+            .active-day
+              = day.to_s.capitalize
+              INACTIVE
 .gt-empty-card 
   .heading 
     .mini-stat
