@@ -32,5 +32,7 @@ module GradeTracker
     config.active_record.encryption.key_derivation_salt = ENV.fetch('ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT', nil)
 
     config.active_support.to_time_preserves_timezone = :zone
+
+    config.registration_enabled = ENV.fetch('REGISTRATIONS_ENABLED', 'true') == 'true'
   end
 end
