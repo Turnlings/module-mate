@@ -2,7 +2,9 @@
 
 module Users
   class RegistrationsController < Devise::RegistrationsController
-    rate_limit to: 5, within: 10.minutes, only: :create,
+    before_action :check_registrations_enabled, only: %i[new create]
+
+    rate_limit to: 5, within: 1.hour, only: :create,
                with: lambda {
                  reset_session
                  render json: { error: 'Too many requests' }, status: :too_many_requests
@@ -12,14 +14,14 @@ module Users
     # before_action :configure_account_update_params, only: [:update]
 
     # GET /resource/sign_up
-    # def new
-    #   super
-    # end
+    def new
+      super
+    end
 
     # POST /resource
-    # def create
-    #   super
-    # end
+    def create
+      super
+    end
 
     # GET /resource/edit
     # def edit
@@ -66,5 +68,13 @@ module Users
     # def after_inactive_sign_up_path_for(resource)
     #   super(resource)
     # end
+
+    private
+
+    def check_registrations_enabled
+      return if Rails.application.config.registration_enabled
+
+      redirect_to new_user_session_path, alert: 'Registrations are temporarily closed.'
+    end
   end
 end

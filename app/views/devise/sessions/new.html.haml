@@ -33,6 +33,10 @@
         .actions
           = f.submit "Sign in"
 
+      
       .center.mt-2
-        = link_to "Dont have an account? Then Sign up.", new_registration_path(resource_name), class: 'unstyle-link font-secondary center'
+        - if Rails.application.config.registration_enabled
+          = link_to "Dont have an account? Then Sign up.", new_registration_path(resource_name), class: 'unstyle-link font-secondary center'
+        - else
+          %span.font-secondary New registrations are temporarily closed.
 
