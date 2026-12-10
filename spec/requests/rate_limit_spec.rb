@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe 'RateLimit', type: :request do
   describe 'Registering a new user' do
     it 'limits the number of requests' do
+      allow(InvisibleCaptcha).to receive(:spinner_enabled).and_return(false)
+
       5.times do
         post user_registration_path,
              params: { user: { email: "test#{SecureRandom.uuid}@account.com", password: 'password',

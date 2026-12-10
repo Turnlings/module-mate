@@ -3,7 +3,7 @@
 module Users
   class RegistrationsController < Devise::RegistrationsController
     before_action :check_registrations_enabled, only: %i[new create]
-    invisible_captcha only: %i[create], honeypot: :website
+    invisible_captcha only: %i[create], honeypot: :website, scope: :user
 
     rate_limit to: 5, within: 1.hour, only: :create,
                with: lambda {
