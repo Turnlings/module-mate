@@ -114,7 +114,7 @@ gem 'inline_svg'
 gem 'react-rails', '~> 3.2'
 gem 'connection_pool', '~> 2.4'
 
-gem 'shakapacker', '~> 9.5.0'
+gem 'shakapacker', '~> 10.3.2'
 
 gem 'hashid-rails', "~> 1.0"
 
