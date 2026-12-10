@@ -74,6 +74,15 @@ RSpec.describe 'Exams', type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    it "does not create an exam under another user's module" do
+      other_module = create(:uni_module, user: create(:user))
+
+      expect do
+        post uni_module_exams_path(other_module),
+             params: { exam: { name: 'Unauthorized Exam', weight: 30, due: 1.week.from_now } }
+      end.not_to change(Exam, :count)
+    end
   end
 
   describe 'PATCH /uni_modules/:uni_module_id/exams/:id' do
@@ -93,7 +102,7 @@ RSpec.describe 'Exams', type: :request do
 
       patch uni_module_exam_path(exam.uni_module, exam), params: { exam: { uni_module_id: other_module.id } }
 
-      expect(response).to redirect_to(uni_module_exam_path(exam.uni_module, exam))
+      expect(response).to have_http_status(:bad_request)
       expect(exam.reload.uni_module).to eq(exam.uni_module)
     end
 
@@ -129,6 +138,14 @@ RSpec.describe 'Exams', type: :request do
       expect(response).to redirect_to(uni_module_exam_path(exam.uni_module, exam))
       expect(exam.reload.completed).to be(true)
       expect(flash[:notice]).to eq('Exam marked as completed.')
+    end
+
+    it "does not mark another user's exam completed" do
+      exam = create(:exam, user: create(:user), completed: false)
+
+      patch mark_completed_uni_module_exam_path(exam.uni_module, exam)
+
+      expect(exam.reload.completed).to be(false)
     end
   end
 

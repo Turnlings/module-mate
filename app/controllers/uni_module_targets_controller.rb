@@ -5,10 +5,9 @@ class UniModuleTargetsController < ApplicationController
   authorize_resource
 
   def create
-    uni_module_target_params = params.expect(uni_module_target: %i[score uni_module_id user_id])
-    @uni_module = UniModule.find(uni_module_target_params[:uni_module_id])
-    @uni_module_target = @uni_module.uni_module_targets.new(uni_module_target_params)
-    @uni_module_target.user = current_user
+    attributes = params.expect(uni_module_target: %i[score uni_module_id])
+    @uni_module = current_user.uni_modules.find(attributes[:uni_module_id])
+    @uni_module_target = @uni_module.uni_module_targets.new(score: attributes[:score], user: current_user)
 
     if @uni_module_target.save
       redirect_to uni_module_path(@uni_module), notice: 'Target was successfully created.'
@@ -28,11 +27,11 @@ class UniModuleTargetsController < ApplicationController
   private
 
   def set_uni_module_target
-    @uni_module_target = UniModuleTarget.find(params.expect(:id))
-    @uni_module = @uni_module_target.uni_module
+    @uni_module_target = current_user.uni_module_targets.find(params.expect(:id))
+    @uni_module = current_user.uni_modules.find(@uni_module_target.uni_module_id)
   end
 
   def uni_module_target_params
-    params.expect(uni_module_target: %i[score uni_module_id user_id])
+    params.expect(uni_module_target: [:score])
   end
 end

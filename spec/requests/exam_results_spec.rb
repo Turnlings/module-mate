@@ -40,6 +40,15 @@ RSpec.describe 'ExamResults', type: :request do
       expect(flash[:notice]).to eq('Exam result was successfully created.')
     end
 
+    it "does not create a result for another user's exam" do
+      other_exam = create(:exam, user: create(:user))
+
+      expect do
+        post exam_results_path,
+             params: { exam_result: { exam_id: other_exam.id, score: 80 } }
+      end.not_to change(ExamResult, :count)
+    end
+
     it 'fails to create when required params are missing and redirects with alert' do
       exam = create(:exam, user: user)
 
@@ -90,7 +99,9 @@ RSpec.describe 'ExamResults', type: :request do
     it 'redirects with alert when update fails' do
       exam_result = create(:exam_result, user: user, exam: create(:exam, user: user))
 
-      allow(ExamResult).to receive(:find).with(exam_result.id.to_s).and_return(exam_result)
+      exam_results = user.exam_results
+      allow(user).to receive(:exam_results).and_return(exam_results)
+      allow(exam_results).to receive(:find).with(exam_result.id.to_s).and_return(exam_result)
       allow(exam_result).to receive(:update).and_return(false)
 
       patch exam_result_path(exam_result),

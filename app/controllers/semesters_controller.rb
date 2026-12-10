@@ -28,7 +28,7 @@ class SemestersController < ApplicationController
     @semester = Semester.new
     return unless params[:year_id]
 
-    @semester.year_id = params[:year_id]
+    @semester.year_id = current_user.years.find(params.expect(:year_id)).id
   end
 
   # GET /semesters/1/edit
@@ -114,12 +114,14 @@ class SemestersController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_semester
-    @semester = Semester.find(params.expect(:id))
+    @semester = current_user.semesters.find(params.expect(:id))
   end
 
   # Only allow a list of trusted parameters through.
   def semester_params
-    params.expect(semester: %i[name year_id final_score])
+    attributes = params.expect(semester: %i[name year_id final_score])
+    attributes[:year_id] = current_user.years.find(attributes[:year_id]).id if attributes[:year_id].present?
+    attributes
   end
 
   def copy_semester(shared_semester, new_semester)

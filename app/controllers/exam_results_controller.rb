@@ -5,7 +5,7 @@ class ExamResultsController < ApplicationController
   authorize_resource
 
   def edit
-    @exam = Exam.find(params.expect(:id))
+    @exam = current_user.exams.find(params.expect(:id))
     @exam_result = if @exam.result(current_user).nil?
                      ExamResult.new(user: current_user, exam: @exam)
                    else
@@ -14,11 +14,10 @@ class ExamResultsController < ApplicationController
   end
 
   def create
-    exam_result_params = params.expect(exam_result: %i[score exam_id user_id])
-    @exam = Exam.find(exam_result_params[:exam_id])
+    attributes = params.expect(exam_result: %i[score exam_id])
+    @exam = current_user.exams.find(attributes[:exam_id])
     @uni_module = @exam.uni_module
-    @exam_result = @exam.exam_results.new(exam_result_params)
-    @exam_result.user = current_user
+    @exam_result = @exam.exam_results.new(score: attributes[:score], user: current_user)
 
     if @exam_result.save
       redirect_to uni_module_exam_path(@uni_module, @exam), notice: 'Exam result was successfully created.'
@@ -45,13 +44,13 @@ class ExamResultsController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_exam_result
-    @exam_result = ExamResult.find(params.expect(:id))
-    @exam = @exam_result.exam
+    @exam_result = current_user.exam_results.find(params.expect(:id))
+    @exam = current_user.exams.find(@exam_result.exam_id)
     @uni_module = @exam.uni_module
   end
 
   # Only allow a list of trusted parameters through.
   def exam_result_params
-    params.expect(exam_result: %i[score exam_id user_id])
+    params.expect(exam_result: [:score])
   end
 end

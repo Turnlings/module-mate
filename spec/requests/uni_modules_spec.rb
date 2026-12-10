@@ -102,6 +102,16 @@ RSpec.describe 'UniModules', type: :request do
       expect(response).to redirect_to(uni_module_path(uni_module))
       expect(uni_module.reload.semesters).to be_empty
     end
+
+    it "does not attach another user's semester" do
+      uni_module = create(:uni_module, user: user)
+      other_semester = create(:semester, user: create(:user))
+      original_semester_ids = uni_module.semesters.pluck(:id)
+
+      patch uni_module_path(uni_module), params: { uni_module: { semester_ids: [other_semester.id] } }
+
+      expect(uni_module.reload.semesters.pluck(:id)).to eq(original_semester_ids)
+    end
   end
 
   describe 'DELETE /uni_modules/:id' do
@@ -126,6 +136,14 @@ RSpec.describe 'UniModules', type: :request do
       expect(response).to redirect_to(uni_module_path(uni_module))
       expect(uni_module.reload.pinned).to be(true)
       expect(flash[:notice]).to eq('Module pin status updated successfully.')
+    end
+
+    it "does not toggle another user's module" do
+      other_module = create(:uni_module, user: create(:user), pinned: false)
+
+      patch pin_uni_module_path(other_module)
+
+      expect(other_module.reload.pinned).to be(false)
     end
   end
 end
