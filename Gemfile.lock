@@ -1,3 +1,11 @@
+GIT
+  remote: https://github.com/markets/invisible_captcha.git
+  revision: 29b4f37e9933bd79e386c2d390935773ee432339
+  ref: 29b4f37e9933bd79e386c2d390935773ee432339
+  specs:
+    invisible_captcha (2.3.0)
+      rails (>= 5.2)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -513,6 +521,7 @@ DEPENDENCIES
   haml-rails
   hashid-rails (~> 1.0)
   inline_svg
+  invisible_captcha!
   jbuilder
   kaminari (~> 1.2)
   letter_opener
