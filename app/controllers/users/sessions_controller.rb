@@ -11,15 +11,17 @@ module Users
 
     rate_limit to: 10, within: 1.hour, only: :destroy
 
+    invisible_captcha only: [:create], honeypot: :website, scope: :user
+
     # GET /resource/sign_in
     # def new
     #   super
     # end
 
     # POST /resource/sign_in
-    # def create
-    #   super
-    # end
+    def create
+      super
+    end
 
     # DELETE /resource/sign_out
     # def destroy

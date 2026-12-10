@@ -38,6 +38,15 @@ RSpec.describe 'Timelogs', type: :request do
       expect(flash[:notice]).to eq('Timelog was successfully created.')
     end
 
+    it "does not create a timelog under another user's module" do
+      other_module = create(:uni_module, user: create(:user))
+
+      expect do
+        post uni_module_timelogs_path(other_module),
+             params: { timelog: { date: Date.current, minutes: 45, description: 'Study' } }
+      end.not_to change(Timelog, :count)
+    end
+
     it 'creates even with missing minutes (no validations present)' do
       uni_module = create(:uni_module, user: user)
 

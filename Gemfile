@@ -114,6 +114,10 @@ gem 'inline_svg'
 gem 'react-rails', '~> 3.2'
 gem 'connection_pool', '~> 2.4'
 
-gem 'shakapacker', '~> 9.5.0'
+gem 'shakapacker', '~> 10.3.2'
 
 gem 'hashid-rails', "~> 1.0"
+
+gem 'invisible_captcha',
+  git: 'https://github.com/markets/invisible_captcha.git',
+  ref: '29b4f37e9933bd79e386c2d390935773ee432339'

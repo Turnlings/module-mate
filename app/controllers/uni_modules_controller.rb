@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class UniModulesController < ApplicationController
-  before_action :set_uni_module, only: %i[show edit update destroy]
+  before_action :set_uni_module, only: %i[show edit update destroy pin]
   authorize_resource
 
   # GET /uni_modules or /uni_modules.json
@@ -92,7 +92,6 @@ class UniModulesController < ApplicationController
   end
 
   def pin
-    @uni_module = UniModule.find(params.expect(:id))
     if @uni_module.update(pinned: !@uni_module.pinned)
       redirect_to uni_module_path(@uni_module), notice: 'Module pin status updated successfully.'
     else
@@ -104,13 +103,22 @@ class UniModulesController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_uni_module
-    @uni_module = UniModule.find(params.expect(:id))
+    @uni_module = current_user.uni_modules.find(params.expect(:id))
 
     @semester = @uni_module.semesters.first
   end
 
   # Only allow a list of trusted parameters through.
   def uni_module_params
-    params.expect(uni_module: [:code, :name, :credits, :target, :final_score, :color, { semester_ids: [] }])
+    attributes = params.expect(uni_module: [:code, :name, :credits, :target, :final_score, :color,
+                                            { semester_ids: [] }])
+    return attributes unless attributes.key?(:semester_ids)
+
+    semester_ids = attributes[:semester_ids].compact_blank.map(&:to_s).uniq
+    semesters = current_user.semesters.where(id: semester_ids)
+    raise ActiveRecord::RecordNotFound unless semesters.count == semester_ids.size
+
+    attributes[:semester_ids] = semesters.ids
+    attributes
   end
 end

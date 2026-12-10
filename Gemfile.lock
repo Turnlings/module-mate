@@ -1,3 +1,11 @@
+GIT
+  remote: https://github.com/markets/invisible_captcha.git
+  revision: 29b4f37e9933bd79e386c2d390935773ee432339
+  ref: 29b4f37e9933bd79e386c2d390935773ee432339
+  specs:
+    invisible_captcha (2.3.0)
+      rails (>= 5.2)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -75,7 +83,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
@@ -291,7 +299,7 @@ GEM
       prettyprint
     prettyprint (0.2.1)
     prism (2.1.0-x86_64-linux-gnu)
-    public_suffix (7.0.5)
+    public_suffix (7.1.0)
     puma (8.1.2)
       nio4r (~> 2.0)
     racc (1.8.1)
@@ -438,7 +446,7 @@ GEM
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
     semantic_range (3.1.1)
-    shakapacker (9.5.0)
+    shakapacker (10.3.2)
       activesupport (>= 5.2)
       package_json
       rack-proxy (>= 0.6.1)
@@ -513,6 +521,7 @@ DEPENDENCIES
   haml-rails
   hashid-rails (~> 1.0)
   inline_svg
+  invisible_captcha!
   jbuilder
   kaminari (~> 1.2)
   letter_opener
@@ -538,7 +547,7 @@ DEPENDENCIES
   rubocop-rspec_rails (~> 2.32)
   sassc-rails
   selenium-webdriver
-  shakapacker (~> 9.5.0)
+  shakapacker (~> 10.3.2)
   simplecov
   sprockets-rails
   sqlite3 (~> 2.9)

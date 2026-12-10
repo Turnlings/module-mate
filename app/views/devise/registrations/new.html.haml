@@ -38,6 +38,7 @@
           = f.password_field :password_confirmation, autocomplete: "new-password"
           - if resource.errors[:password_confirmation].any?
             %span.font-secondary.text-danger= resource.errors.full_messages_for(:password_confirmation).first
+        = f.invisible_captcha :website
         .field.checkbox-container
           = f.check_box :terms_of_service, required: true
           = f.label :terms_of_service do

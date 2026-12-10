@@ -73,6 +73,14 @@ RSpec.describe 'Semesters', type: :request do
       expect(response.body).to include('Semester was successfully created.')
     end
 
+    it "does not create a semester under another user's year" do
+      other_year = create(:year, user: create(:user))
+
+      expect do
+        post semesters_path, params: { semester: { name: 'Unauthorized semester', year_id: other_year.id } }
+      end.not_to change(Semester, :count)
+    end
+
     it 'renders new on validation failure' do
       year = create(:year, user: user)
 
