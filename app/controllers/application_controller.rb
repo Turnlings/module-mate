@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
-  before_action :authenticate_user!, :set_sidebar_content
+  before_action :authenticate_user!, :set_sidebar_content, unless: :devise_controller?
   before_action :configure_permitted_parameters, if: :devise_controller?
 
   # For modals
