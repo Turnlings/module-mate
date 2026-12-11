@@ -11,15 +11,16 @@
   .body
     - if @uni_module.exams.present?
       .link-cards-list
-        - @uni_module.exams.each do |exam|
+        - @uni_module.exams.order(:due).each do |exam|
           - cache [exam.uni_module, exam, current_user] do
             = link_to uni_module_exam_path(@uni_module, exam), data: { turbo_frame: "_top" } do
               .space-between
                 .name= exam.name
+                - estimated_score = exam.estimated_score(current_user)
                 - if exam.score(current_user)
                   .actual= "#{number_with_precision(exam.score(current_user), precision: 2)}%"
-                - elsif @uni_module.final_score.present? && exam.estimated_score(current_user).positive? && exam.estimated_score(current_user) <= 100
-                  .required.text-muted= "Estimated: #{number_with_precision(exam.estimated_score(current_user), precision: 2)}%"
+                - elsif @uni_module.final_score.present? && estimated_score.positive? && estimated_scpre <= 100
+                  .required.text-muted= "Estimated: #{number_with_precision(estimated_score, precision: 2)}%"
                 - elsif exam.target(current_user)
                   .required.text-muted= "Required: #{number_with_precision(exam.target(current_user), precision: 2)}%"
                 - else 
