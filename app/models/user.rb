@@ -22,13 +22,13 @@ class User < ApplicationRecord
   belongs_to :referred_by, class_name: 'User', optional: true
   has_many :referrals, class_name: 'User', foreign_key: 'referred_by_id', dependent: :nullify, inverse_of: :referred_by
 
-  attr_accessor :terms_of_service, :used_referral_code
+  attr_accessor :terms_of_service, :used_referral_code, :skip_referral_validation
 
   before_validation :assign_referrer, if: lambda {
     used_referral_code.present?
   }
   validates :terms_of_service, acceptance: { accept: '1' }
-  validate :validate_referral_code, on: :create
+  validate :validate_referral_code, on: :create, unless: :skip_referral_validation
   before_create :set_terms_agreed_at, if: -> { terms_of_service == '1' }
 
   def self.from_omniauth(auth)
