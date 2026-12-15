@@ -44,6 +44,12 @@ class UsersController < ApplicationController
     end
   end
 
+  def regenerate_referral_code
+    current_user.generate_referral_code
+    current_user.save
+    redirect_to user_path(current_user), notice: 'Referral code regenerated successfully.'
+  end
+
   private
 
   # Use callbacks to share common setup or constraints between actions.

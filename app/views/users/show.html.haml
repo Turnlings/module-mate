@@ -14,6 +14,26 @@
       %i.fa-solid.fa-right-from-bracket
       %span Logout
 
+.gt-empty-card
+  .heading 
+    %h3 Referral Code
+  .body 
+    - if @user.referral_code_expired?
+      %span Your referral code has expired. Please regenerate a new one.
+    - elsif @user.referral_code.present?
+      .copy-text-box
+        %span= @user.referral_code
+        %button.copy-btn.icon-button{ type: 'button', title: 'Copy Code', 'data-clipboard-text' => @user.referral_code }
+          %i.fa-solid.fa-copy
+          %span.copy-success{ style: 'display:none;' } Copied!
+    - else
+      %span Generate a referral code to invite friends who do not want to sign in with Google.
+
+    = button_to regenerate_referral_code_user_path(@user), method: :post, class: 'icon-button', data: { turbo_confirm: 'Are you sure you want to regenerate your referral code? This will invalidate your current code.' } do
+      %i.fa-solid.fa-refresh
+      %span Regenerate Referral Code
+
+
 .gt-empty-card 
   .heading 
     .mini-stat

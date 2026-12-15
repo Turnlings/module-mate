@@ -6,5 +6,6 @@ FactoryBot.define do
     password { 'password' }
 
     after(:build, &:skip_confirmation!)
+    skip_referral_validation { true }
   end
 end
