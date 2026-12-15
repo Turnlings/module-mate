@@ -17,6 +17,14 @@
         %span or
 
       = form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f|
+        .field 
+          = f.label :used_referral_code, "Referral Code"
+          %br/
+          = f.text_field :used_referral_code, autocomplete: "referral_code"
+          - if resource.errors[:used_referral_code].any?
+            %span.font-secondary.text-danger= resource.errors.full_messages_for(:used_referral_code).first
+          %em.font-secondary
+            If you were referred by a friend, enter their referral code here. All non-Google signups now require a referral code.
         .field
           = f.label :email
           %br/

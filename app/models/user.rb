@@ -19,10 +19,16 @@ class User < ApplicationRecord
   has_many :uni_module_targets, dependent: :destroy
   has_many :timelogs, dependent: :destroy
 
-  # For ToS and Privacy Policy
-  attr_accessor :terms_of_service
+  belongs_to :referred_by, class_name: 'User', optional: true
+  has_many :referrals, class_name: 'User', foreign_key: 'referred_by_id', dependent: :nullify, inverse_of: :referred_by
 
+  attr_accessor :terms_of_service, :used_referral_code, :skip_referral_validation
+
+  before_validation :assign_referrer, if: lambda {
+    used_referral_code.present?
+  }
   validates :terms_of_service, acceptance: { accept: '1' }
+  validate :validate_referral_code, on: :create, unless: :skip_referral_validation
   before_create :set_terms_agreed_at, if: -> { terms_of_service == '1' }
 
   def self.from_omniauth(auth)
@@ -136,6 +142,25 @@ class User < ApplicationRecord
     total_minutes.to_f / days_since_first_log
   end
 
+  def generate_referral_code
+    loop do
+      code = SecureRandom.alphanumeric(6)
+      next if User.exists?(referral_code: code)
+
+      self.referral_code = code
+      self.referral_created_at = Time.current
+      break
+    end
+
+    save
+  end
+
+  def referral_code_expired?
+    return true if referral_created_at.nil?
+
+    referral_created_at < 30.days.ago
+  end
+
   private
 
   def dashboard_stats
@@ -183,6 +208,27 @@ class User < ApplicationRecord
       predicted_score: calculate_predicted_score,
       progress: calculate_progress
     }
+  end
+
+  def assign_referrer
+    self.referred_by = User.find_by(
+      referral_code: used_referral_code.strip
+    )
+  end
+
+  def validate_referral_code
+    if provider.present? || !User.exists?
+      # Skip validation for users signing up via OAuth or first user
+      return
+    end
+
+    if used_referral_code.blank?
+      errors.add(:used_referral_code, 'cannot be blank')
+    elsif referred_by.nil?
+      errors.add(:used_referral_code, 'is invalid')
+    elsif referred_by == self
+      errors.add(:used_referral_code, 'cannot be your own referral code')
+    end
   end
 
   def set_terms_agreed_at

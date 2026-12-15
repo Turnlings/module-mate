@@ -107,4 +107,42 @@ RSpec.describe 'Account', type: :system do
       expect(page).to have_no_text 'Dashboard'
     end
   end
+
+  context 'when using referral codes' do
+    it 'can regenerate referral code' do
+      login_as user
+
+      visit user_path(user)
+
+      old_code = user.referral_code
+
+      click_on 'Regenerate Referral Code'
+
+      accept_confirm
+
+      expect(page).to have_text 'Referral code regenerated successfully.'
+
+      user.reload
+      new_code = user.referral_code
+
+      expect(new_code).not_to eq(old_code)
+    end
+
+    it 'can sign up with a referral code' do
+      referrer = create(:user)
+      referrer.generate_referral_code
+
+      visit new_user_registration_path
+
+      fill_in 'Email', with: 'referred@account.com'
+      fill_in 'Password', with: 'Test_Password123'
+      fill_in 'Password confirmation', with: 'Test_Password123'
+      fill_in 'Referral Code', with: referrer.referral_code
+      check 'user_terms_of_service'
+
+      click_on 'Sign up'
+
+      expect(page).to have_text 'A message with a confirmation link has been sent to your email address'
+    end
+  end
 end
