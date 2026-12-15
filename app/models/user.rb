@@ -217,6 +217,11 @@ class User < ApplicationRecord
   end
 
   def validate_referral_code
+    if provider.present? || !User.exists?
+      # Skip validation for users signing up via OAuth or first user
+      return
+    end
+
     if used_referral_code.blank?
       errors.add(:used_referral_code, 'cannot be blank')
     elsif referred_by.nil?
