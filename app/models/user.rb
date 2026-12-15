@@ -19,10 +19,16 @@ class User < ApplicationRecord
   has_many :uni_module_targets, dependent: :destroy
   has_many :timelogs, dependent: :destroy
 
-  # For ToS and Privacy Policy
-  attr_accessor :terms_of_service
+  belongs_to :referred_by, class_name: 'User', optional: true
+  has_many :referrals, class_name: 'User', foreign_key: 'referred_by_id', dependent: :nullify, inverse_of: :referred_by
 
+  attr_accessor :terms_of_service, :used_referral_code
+
+  before_validation :assign_referrer, if: lambda {
+    used_referral_code.present?
+  }
   validates :terms_of_service, acceptance: { accept: '1' }
+  validate :validate_referral_code
   before_create :set_terms_agreed_at, if: -> { terms_of_service == '1' }
 
   def self.from_omniauth(auth)
@@ -183,6 +189,33 @@ class User < ApplicationRecord
       predicted_score: calculate_predicted_score,
       progress: calculate_progress
     }
+  end
+
+  def generate_referral_code
+    loop do
+      code = SecureRandom.urlsafe_base64(6)
+      next if User.exists?(referral_code: code)
+
+      self.referral_code = code
+      self.referral_created_at = Time.current
+      break
+    end
+  end
+
+  def assign_referrer
+    self.referred_by = User.find_by(
+      referral_code: used_referral_code.strip
+    )
+  end
+
+  def validate_referral_code
+    return if used_referral_code.blank?
+
+    if referred_by.nil?
+      errors.add(:used_referral_code, 'is invalid')
+    elsif referred_by == self
+      errors.add(:used_referral_code, 'cannot be your own referral code')
+    end
   end
 
   def set_terms_agreed_at
