@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     member do
       get :edit_target
       patch :update_target
+      post :regenerate_referral_code
     end
   end
   resources :years, except: [:index]
